@@ -10,9 +10,26 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 EXTRA_ALLOWED = {"ENV"}
 
 
+class _ComposeLoader(yaml.SafeLoader):  # type: ignore[misc]
+    """SafeLoader that also accepts the Compose merge tags (!override, !reset)."""
+
+
+for _tag in ("!override", "!reset"):
+    _ComposeLoader.add_constructor(
+        _tag,
+        lambda loader, node: (
+            loader.construct_sequence(node)
+            if isinstance(node, yaml.SequenceNode)
+            else loader.construct_mapping(node)
+            if isinstance(node, yaml.MappingNode)
+            else loader.construct_scalar(node)
+        ),
+    )
+
+
 def _compose() -> dict[str, Any]:
     text = (REPO_ROOT / "docker-compose.yml").read_text(encoding="utf-8")
-    return cast("dict[str, Any]", yaml.safe_load(text))
+    return cast("dict[str, Any]", yaml.load(text, Loader=_ComposeLoader))  # noqa: S506
 
 
 def test_every_api_env_key_is_a_settings_field() -> None:

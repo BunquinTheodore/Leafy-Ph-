@@ -13,6 +13,16 @@ function setReadyState(value: DocumentReadyState) {
   Object.defineProperty(document, "readyState", { configurable: true, get: () => value });
 }
 
+// Pretend to be an ordinary machine so these tests do not depend on how many cores the test
+// host has (lowPowerDevice() treats 2 cores or fewer as weak). The lowPowerDevice tests below
+// set their own values.
+beforeEach(() => {
+  Object.defineProperty(window.navigator, "hardwareConcurrency", { configurable: true, value: 8 });
+});
+afterEach(() => {
+  Reflect.deleteProperty(window.navigator, "hardwareConcurrency");
+});
+
 describe("scheduleDeferredMount", () => {
   beforeEach(() => {
     vi.useFakeTimers();

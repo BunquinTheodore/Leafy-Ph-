@@ -133,7 +133,9 @@ async def test_disease_detail_groups_entries_by_kind_in_order(
     assert disease["symptoms"] and disease["treatments"] and disease["preventions"]
     assert disease["cause"]
     assert disease["affected_species"]
-    assert disease["images"] == []
+    assert [image["alt_text"] for image in disease["images"]] == [
+        "Tomato leaf showing Early Blight, example 1"
+    ]
     assert len(set(disease["symptoms"])) == len(disease["symptoms"])
 
 
@@ -173,19 +175,18 @@ async def test_disease_images_are_returned_with_public_urls(
                 storage_key="images/tomato/early-blight/abc.jpg",
                 sha256="a" * 64,
                 alt_text="Tomato leaf with early blight",
-                position=1,
+                position=2,
             )
         )
         await session.commit()
     tomato = (await client.get("/api/v1/plants/tomato/diseases/early-blight")).json()["data"]
     potato = (await client.get("/api/v1/plants/potato/diseases/early-blight")).json()["data"]
-    assert tomato["images"] == [
-        {
-            "url": "http://storage.test/leafy-catalog/images/tomato/early-blight/abc.jpg",
-            "alt_text": "Tomato leaf with early blight",
-        }
-    ]
-    assert potato["images"] == []
+    assert tomato["images"][-1] == {
+        "url": "http://storage.test/leafy-catalog/images/tomato/early-blight/abc.jpg",
+        "alt_text": "Tomato leaf with early blight",
+    }
+    assert all(i["url"].startswith("http://storage.test/leafy-catalog/") for i in tomato["images"])
+    assert all("abc.jpg" not in i["url"] for i in potato["images"])
 
 
 async def test_list_diseases_returns_all_27_with_plant_names(

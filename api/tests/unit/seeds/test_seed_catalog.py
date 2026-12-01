@@ -234,7 +234,9 @@ def test_committed_data_matches_a_fresh_extraction(tmp_path: Path) -> None:
 
     catalog, _ = run_extraction(DAHON_DUMP, DAHON_PLANTS, tmp_path, load_config())
     assert (len(catalog.plants), len(catalog.diseases)) == (13, 27)
-    for name in ("plants", "diseases", "entries", "affected_species", "images"):
+    # Disease reference images are not in the dump (its blobs are corrupt). They are sourced
+    # separately, see app/seeds/images/SOURCES.md, so images.json is not compared here.
+    for name in ("plants", "diseases", "entries", "affected_species"):
         fresh = json.loads((tmp_path / "data" / f"{name}.json").read_text(encoding="utf-8"))
         assert fresh == _load(f"{name}.json"), name
     committed_labels = json.loads((SEEDS / "labels.json").read_text(encoding="utf-8"))

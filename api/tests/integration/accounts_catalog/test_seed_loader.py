@@ -156,7 +156,8 @@ async def test_plant_photos_are_uploaded_only_when_the_key_is_missing(
     bundle = load_bundle()
 
     first = await seed_database(session_factory, bundle, storage=storage)
-    assert first.uploaded == 12
+    # 13 plant photos + 27 disease reference images, one of them already present
+    assert first.uploaded == 39
     assert first.already_present == 1
     assert storage.objects[("leafy-catalog", "plant_photos/apple.jpg")] == b"already there"
     assert (
@@ -166,7 +167,7 @@ async def test_plant_photos_are_uploaded_only_when_the_key_is_missing(
 
     second = await seed_database(session_factory, bundle, storage=storage)
     assert second.uploaded == 0
-    assert second.already_present == 13
+    assert second.already_present == 40
 
 
 async def test_a_missing_image_file_fails_before_any_row_is_written(
